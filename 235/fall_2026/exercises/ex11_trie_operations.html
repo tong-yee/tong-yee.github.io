@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercise 11: Trie Operations</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<style>
+  :root {
+    --navy: #1E2761;
+    --navy-light: #2C3785;
+    --ice: #CADCFC;
+    --tan: #F7D9A0;
+    --tan-border: #C98A2B;
+    --ink: #1b1f2a;
+    --muted: #5a6273;
+    --line: #dde1ea;
+    --bg-code: #f7f7fa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #ffffff;
+    line-height: 1.55;
+  }
+  header.band {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 2.4rem 2rem 2rem;
+  }
+  header.band .kicker {
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: .78rem;
+    color: var(--ice);
+    font-weight: 600;
+  }
+  header.band h1 {
+    margin: .35rem 0 .2rem;
+    font-size: 1.9rem;
+  }
+  header.band .meta {
+    color: #cfd6ee;
+    font-size: .95rem;
+  }
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.2rem 2rem 4rem;
+  }
+  h2 {
+    color: var(--navy);
+    border-bottom: 2px solid var(--line);
+    padding-bottom: .35rem;
+    margin-top: 2.6rem;
+    font-size: 1.35rem;
+  }
+  h3 {
+    color: var(--navy-light);
+    margin-top: 1.8rem;
+    font-size: 1.1rem;
+  }
+  p { color: #2a2f3a; }
+  code:not(pre code) {
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: .1rem .35rem;
+    font-size: .92em;
+    color: #a31515;
+  }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-size: .87rem;
+    line-height: 1.5;
+  }
+  .note {
+    border-left: 4px solid var(--navy);
+    background: #f4f6fc;
+    padding: .9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.1rem 0;
+  }
+  .note .label {
+    font-weight: 700;
+    color: var(--navy);
+    display: block;
+    margin-bottom: .25rem;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .hint {
+    border-left: 4px solid var(--tan-border);
+    background: #fdf6ea;
+    padding: .9rem 1.1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 1.1rem 0;
+  }
+  .hint .label {
+    font-weight: 700;
+    color: #8a5a12;
+    display: block;
+    margin-bottom: .25rem;
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0 1.6rem;
+    font-size: .92rem;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: .55rem .7rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f0f2f8;
+    color: var(--navy);
+  }
+  td code, th code {
+    white-space: nowrap;
+  }
+  ul, ol { color: #2a2f3a; }
+  .filecard {
+    display: inline-block;
+    background: var(--bg-code);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: .15rem .55rem;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: .88rem;
+    margin: .15rem .25rem .15rem 0;
+  }
+  .filecard.given { border-color: #9fb6e8; }
+  .filecard.submit { border-color: var(--tan-border); background: #fdf6ea; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: .85rem;
+    padding: 2rem 0 3rem;
+  }
+  .toc {
+    background: #f4f6fc;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 1rem 1.4rem;
+    margin-top: 1.6rem;
+  }
+  .toc a { color: var(--navy-light); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .toc ol { margin: .3rem 0 0; padding-left: 1.3rem; }
+  .code-wrap { position: relative; }
+  .copy-btn {
+    position: absolute;
+    top: .55rem;
+    right: .6rem;
+    z-index: 2;
+    font: 600 .78rem/1 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--navy);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: .35rem .65rem;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(30,39,97,.08);
+  }
+  .copy-btn:hover { background: #f0f2f8; border-color: var(--navy-light); }
+  .copy-btn:focus-visible { outline: 2px solid var(--navy-light); outline-offset: 2px; }
+  .copy-btn.done { color: #2e7d32; border-color: #2e7d32; }
+  .copy-btn.failed { color: #b3261e; border-color: #b3261e; }
+  @media print { .copy-btn { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="kicker">CSCI 235 &middot; Software Design &amp; Analysis II &middot; Fall 2026</div>
+  <h1>Exercise 11 &mdash; Trie Operations</h1>
+  <div class="meta">Hunter College, CUNY &middot; Tong Yi &middot; Posted: Thursday, December 3, 2026 &middot; Due: Thursday, December 10, 2026 (see Gradescope for the exact time)</div>
+</header>
+
+<main>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#objectives">Learning Objectives</a></li>
+    <li><a href="#files">Files</a></li>
+    <li><a href="#warmup">Warm-Up &mdash; Draw a Trie (not graded)</a></li>
+    <li><a href="#taskA">Task A &mdash; <code>insert()</code>, <code>contains()</code>, <code>startsWith()</code></a></li>
+    <li><a href="#taskB">Task B &mdash; <code>countWords()</code> and <code>countNodes()</code></a></li>
+    <li><a href="#taskC">Task C &mdash; <code>wordsWithPrefix()</code></a></li>
+    <li><a href="#taskD">Task D &mdash; <code>erase()</code></a></li>
+    <li><a href="#edges">Edge Cases to Test</a></li>
+    <li><a href="#grading">Grading</a></li>
+    <li><a href="#expected">Expected Behavior</a></li>
+    <li><a href="#compile">Compile and Run</a></li>
+    <li><a href="#listings">Provided File Listings</a></li>
+    <li><a href="#submit">Submission</a></li>
+  </ol>
+</nav>
+
+<h2 id="objectives">Learning Objectives</h2>
+<p>This exercise implements the trie you met in class. By the end you should be able to:</p>
+<ul>
+  <li>explain that <strong>each node of a trie is a letter</strong>, that a path from the root spells a prefix, and that <code>isEnd</code> marks the nodes where a <em>word</em> ends;</li>
+  <li>use the index <code>ch - 'a'</code> to choose one of the 26 child slots of a node;</li>
+  <li>write <code>insert</code>, <code>contains</code> and <code>startsWith</code> as a single walk down the trie, and say precisely how the last two differ;</li>
+  <li>traverse a trie recursively to count its words and its nodes, and to list the words that share a prefix in <strong>alphabetical order</strong>;</li>
+  <li>remove a word <strong>and free the nodes it no longer needs</strong>, working from the bottom of the path upward.</li>
+</ul>
+<div class="note">
+  <span class="label">An analogy: a phone keyboard that suggests words</span>
+  When you type <code>ca</code>, the keyboard does not look through every word it knows. It goes to the place where
+  the words starting with <code>ca</code> live and offers what hangs below it. A trie is that place: the road
+  <code>c</code> &rarr; <code>a</code> leads to one spot, and everything below that spot starts with <code>ca</code>.
+  Words that begin the same way <em>share the same road</em> for as long as they agree, and a word can be as long as you like
+  without making searching a crowded list any slower: finding a word of length <em>L</em> takes about <em>L</em> steps.
+</div>
+
+<h2 id="files">Files</h2>
+<table>
+  <thead><tr><th>File</th><th>What it is</th></tr></thead>
+  <tbody>
+    <tr><td><code>Trie.hpp</code></td><td>Provided. Declares <code>TrieNode</code>, three helper functions (<code>makeTrie</code>, <code>destroy</code>, <code>liveNodes</code>) and all the functions you must write, with the exact rules. Do not modify, do not submit.</td></tr>
+    <tr><td><code>Trie.cpp</code></td><td>Provided. Implements the helpers. Do not modify, do not submit.</td></tr>
+    <tr><td><code>TrieOps.cpp</code></td><td><strong>Submit this.</strong> Tasks A, B, C and D.</td></tr>
+    <tr><td><code>Ex11Demo.cpp</code></td><td>Provided. A program that exercises your code so you can see what it does. Do not submit.</td></tr>
+    <tr><td><code>demo_output.txt</code></td><td>What <code>Ex11Demo</code> prints when everything is correct.</td></tr>
+  </tbody>
+</table>
+<p>
+  All five files are available together as <code>ex11_starter.zip</code> on the course website and on Brightspace,
+  and the provided files are also listed in full at the <a href="#listings">end of this handout</a>.
+</p>
+<p>
+  Your work is the <code>TODO</code> sections of <code>TrieOps.cpp</code>. You may add helper functions of your own,
+  but do not change the signatures of the required functions. The stubs compile as given, so you can build and run
+  the demo before you have written anything. <strong>Gradescope compiles your <code>TrieOps.cpp</code> against the
+  original <code>Trie.hpp</code> and <code>Trie.cpp</code></strong>, so any change you make to them is ignored &mdash; and if your
+  code depended on that change, it will not compile.
+</p>
+<div class="note">
+  <span class="label">The trie you work with</span>
+  A <code>TrieNode</code> holds an array <code>child[26]</code> of pointers and a flag <code>isEnd</code>. The slot
+  <code>child[0]</code> is for the letter <code>a</code>, <code>child[1]</code> for <code>b</code>, and so on up to
+  <code>child[25]</code> for <code>z</code>; a slot is <code>nullptr</code> when no word continues with that letter.
+  <strong>The root is created for you</strong> by <code>makeTrie()</code> and is never deleted by your functions: it stands for the
+  empty prefix and does not store a letter. Every trie you receive has no useless nodes: each node lies on the road to some stored word, and <code>erase</code> must keep it that way. Every word and prefix you receive is made of lowercase letters only; words for <code>insert</code>, <code>contains</code> and <code>erase</code>, and prefixes for <code>startsWith</code>, are never empty, while <code>wordsWithPrefix</code> accepts the empty prefix.
+  <code>Trie.cpp</code> counts the nodes that exist (<code>liveNodes()</code>), so the autograder can see whether you really
+  <code>delete</code> a node you stop using.
+</div>
+<p>For example, the words <code>car</code>, <code>cart</code>, <code>cat</code>, <code>dog</code> and <code>do</code> make this trie. A node with a double ring has <code>isEnd == true</code>:</p>
+<figure style="margin:1rem 0;text-align:center"><svg viewBox="0 0 148 234" width="148" height="234" role="img" aria-label="A trie that stores car, cart, cat, dog and do" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+<line x1="85.0" y1="24" x2="52.0" y2="70" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="70" x2="52.0" y2="116" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="116" x2="30.0" y2="162" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="162" x2="30" y2="208" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="116" x2="74" y2="162" stroke="#8893b5" stroke-width="2"/>
+<line x1="85.0" y1="24" x2="118.0" y2="70" stroke="#8893b5" stroke-width="2"/>
+<line x1="118.0" y1="70" x2="118.0" y2="116" stroke="#8893b5" stroke-width="2"/>
+<line x1="118.0" y1="116" x2="118" y2="162" stroke="#8893b5" stroke-width="2"/>
+<circle cx="85.0" cy="24" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="85.0" y="29" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">&middot;</text>
+<circle cx="52.0" cy="70" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">c</text>
+<circle cx="118.0" cy="70" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="118.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">d</text>
+<circle cx="52.0" cy="116" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">a</text>
+<circle cx="118.0" cy="116" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="118.0" cy="116" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="118.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">o</text>
+<circle cx="30.0" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30.0" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30.0" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">r</text>
+<circle cx="74" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="74" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="74" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+<circle cx="118" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="118" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="118" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">g</text>
+<circle cx="30" cy="208" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30" cy="208" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30" y="213" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+</svg><figcaption style="font-size:.88rem;color:#5a6273">Each node is a letter. <code>c</code>&ndash;<code>a</code>&ndash;<code>r</code> and <code>c</code>&ndash;<code>a</code>&ndash;<code>r</code>&ndash;<code>t</code> share three nodes. The word <code>do</code> is also a prefix of <code>dog</code>, so its node has a double ring <em>and</em> a child.</figcaption></figure>
+<h2 id="warmup">Warm-Up &mdash; Draw a Trie (not graded)</h2>
+<p>
+  Do this on paper before you write any code. Nothing here is submitted or graded. Insert the words
+  <code>to, tea, ted, ten, in, inn</code> into an empty trie, in that order.
+</p>
+<p><strong>1. Draw it.</strong> Draw the trie, one circle per letter, and put a double ring on every node where a word ends. How many nodes are there below the root? Which words end at a node that has a child?</p>
+<p><strong>2. Contains or prefix?</strong> For each of <code>te</code>, <code>ten</code>, <code>tent</code>, <code>i</code> and <code>inn</code> say whether <code>contains</code> would answer true, and whether <code>startsWith</code> would answer true. Which nodes does each walk reach, and what does <code>contains</code> check at the end that <code>startsWith</code> does not?</p>
+<p><strong>3. List.</strong> In what order does <code>wordsWithPrefix("te")</code> produce its words? What would <code>wordsWithPrefix("")</code> produce? In which order must the 26 slots of a node be visited, and why does that give alphabetical order without any sorting?</p>
+<p><strong>4. Erase.</strong> Erase <code>ten</code> and redraw the trie: which nodes can be deleted? Now erase <code>in</code> as well. Which nodes can be deleted this time, and why is the answer different? Finally erase <code>tea</code>, <code>ted</code> and <code>to</code>: in which order are the nodes freed, and where does the clean-up stop each time?</p>
+<p><strong>5. Memory.</strong> A node holds 26 pointers of 8 bytes each and a flag. About how many bytes does the trie from question 1 use? What does that suggest about a trie of 100,000 words?</p>
+
+<h2 id="taskA">Task A &mdash; <code>insert()</code>, <code>contains()</code> and <code>startsWith()</code></h2>
+<p>
+  <code>insert</code> adds a word: starting at the root, follow the letters one by one, creating a node for every letter that has no
+  node yet, and finish by marking the last node as the end of a word. Inserting a word that is already there changes nothing, and
+  <strong>must not create any node</strong>: the autograder counts the nodes.
+</p>
+<p>
+  <code>contains</code> and <code>startsWith</code> follow the same road and differ only in what they do at the end of it.
+  If a node is missing along the way, both answer false. <code>contains("ca")</code> is false when only <code>cat</code> was inserted,
+  while <code>startsWith("ca")</code> is true. A word counts as beginning with itself, so <code>startsWith("cat")</code> is also true.
+</p>
+<div class="hint">
+  <span class="label">Hint</span>
+  The slot for the letter <code>ch</code> is <code>child[ch - 'a']</code>. Use a pointer named <code>curr</code> that starts at the root and
+  moves down, much as you did in the iterative BST <code>insert</code>. For <code>contains</code> and <code>startsWith</code> you may find it
+  useful to write one helper that follows a string and returns the node where it ends (or <code>nullptr</code>).
+</div>
+
+<h2 id="taskB">Task B &mdash; <code>countWords()</code> and <code>countNodes()</code></h2>
+<p>
+  <code>countWords</code> returns the number of stored words, that is, the number of nodes whose <code>isEnd</code> is true.
+  <code>countNodes</code> returns the number of nodes <strong>below the root</strong>, which is the number of letters the trie
+  stores. The words <code>car</code> and <code>cat</code> share <code>c</code> and <code>a</code>, so together they use
+  4 nodes (<code>c</code>, <code>a</code>, <code>r</code>, <code>t</code>) &mdash; not 6. A trie with no words has 0 nodes below its root.
+</p>
+<p>Both are short recursive functions that visit all 26 slots of a node. Neither one changes the trie.</p>
+<div class="hint">
+  <span class="label">Hint</span>
+  Ask each child for its answer and add the answers up. Decide first what the base case is: what should a function return for a slot that is
+  <code>nullptr</code>? For <code>countNodes</code>, take care about whether the root itself should be counted.
+</div>
+
+<h2 id="taskC">Task C &mdash; <code>wordsWithPrefix()</code></h2>
+<p>
+  Return every stored word that begins with <code>prefix</code>, <strong>in alphabetical order</strong>, each word once. This is the
+  autocomplete from the phone keyboard. First walk down to the node where the prefix ends; if there is none, return an empty vector.
+  Then collect the words in the subtree below that node, remembering the letters spelled so far. An empty prefix returns every word in the trie.
+  A word that is itself the prefix is included, and comes <em>before</em> the longer words.
+</p>
+<p>For the trie in the picture above:</p>
+<pre><code class="language-plaintext">wordsWithPrefix("ca")   ->  car  cart  cat
+wordsWithPrefix("car")  ->  car  cart
+wordsWithPrefix("d")    ->  do   dog
+wordsWithPrefix("x")    ->  (nothing)
+wordsWithPrefix("")     ->  car  cart  cat  do  dog</code></pre>
+<div class="hint">
+  <span class="label">Hint</span>
+  You do not need to sort anything. If you visit the 26 slots in the order 0, 1, &hellip;, 25, and you record a node's own word
+  <em>before</em> descending into its children, the words come out in dictionary order. Write a helper that takes the node, a
+  <code>std::string</code> holding the letters so far, and the result vector.
+</div>
+
+<h2 id="taskD">Task D &mdash; <code>erase()</code></h2>
+<p>
+  <code>erase</code> removes a word. It returns <code>true</code> if the word was stored and has now been removed, and
+  <code>false</code> (changing nothing) otherwise. A word is stored only if it was <strong>inserted</strong> (and not erased): erasing <code>ca</code> when only <code>cat</code> was
+  inserted returns false and leaves <code>cat</code> alone, but if both <code>ca</code> and <code>cat</code> were inserted, erasing <code>ca</code> succeeds and <code>cat</code> stays.
+</p>
+<p>
+  Clearing <code>isEnd</code> is only half of the job. A node must be <strong>deleted</strong> once it is no longer on the road to some
+  stored word: it has no children and it does not end another word. Start at the last node of the erased word and go up; delete a
+  node, set its parent's slot to <code>nullptr</code>, and continue with the parent. <strong>Stop at the first node that has to stay.</strong>
+</p>
+<p>Four situations show the rule. Dashed red nodes are deleted:</p>
+<div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-end;margin:1rem 0;">
+<figure style="margin:0;text-align:center;flex:1 1 300px;max-width:380px"><svg viewBox="0 0 120 234" width="120" height="234" role="img" aria-label="erase cart" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+<line x1="52.0" y1="24" x2="52.0" y2="70" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="70" x2="52.0" y2="116" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="116" x2="30.0" y2="162" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="162" x2="30" y2="208" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="52.0" y1="116" x2="74" y2="162" stroke="#8893b5" stroke-width="2"/>
+<circle cx="52.0" cy="24" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="29" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">&middot;</text>
+<circle cx="52.0" cy="70" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">c</text>
+<circle cx="52.0" cy="116" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">a</text>
+<circle cx="30.0" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30.0" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30.0" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">r</text>
+<circle cx="74" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="74" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="74" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+<circle cx="30" cy="208" r="14" fill="#fbe9e7" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="30" cy="208" r="9.5" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="30" y="213" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+</svg><figcaption style="font-size:.88rem;color:#5a6273">erase <code>cart</code> from {car, cart, cat}: only <code>t</code> goes; <code>r</code> still ends <code>car</code></figcaption></figure>
+<figure style="margin:0;text-align:center;flex:1 1 300px;max-width:380px"><svg viewBox="0 0 120 234" width="120" height="234" role="img" aria-label="erase car" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+<line x1="30.0" y1="24" x2="30.0" y2="70" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="70" x2="30.0" y2="116" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="116" x2="30.0" y2="162" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="162" x2="30" y2="208" stroke="#8893b5" stroke-width="2"/>
+<circle cx="30.0" cy="24" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="30.0" y="29" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">&middot;</text>
+<circle cx="30.0" cy="70" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="30.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">c</text>
+<circle cx="30.0" cy="116" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="30.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">a</text>
+<circle cx="30.0" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="30.0" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">r</text>
+<circle cx="30" cy="208" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30" cy="208" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30" y="213" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+</svg><figcaption style="font-size:.88rem;color:#5a6273">erase <code>car</code> from {car, cart}: nothing is deleted; <code>r</code> only loses <code>isEnd</code> because <code>t</code> hangs below it</figcaption></figure>
+</div><div style="display:flex;gap:2rem;flex-wrap:wrap;align-items:flex-end;margin:1rem 0;">
+<figure style="margin:0;text-align:center;flex:1 1 300px;max-width:380px"><svg viewBox="0 0 120 188" width="120" height="188" role="img" aria-label="erase cat" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+<line x1="30.0" y1="24" x2="30.0" y2="70" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="30.0" y1="70" x2="30.0" y2="116" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<line x1="30.0" y1="116" x2="30" y2="162" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="30.0" cy="24" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="30.0" y="29" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">&middot;</text>
+<circle cx="30.0" cy="70" r="14" fill="#fbe9e7" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="30.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">c</text>
+<circle cx="30.0" cy="116" r="14" fill="#fbe9e7" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="30.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">a</text>
+<circle cx="30" cy="162" r="14" fill="#fbe9e7" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="30" cy="162" r="9.5" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="30" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+</svg><figcaption style="font-size:.88rem;color:#5a6273">erase <code>cat</code> from {cat}: <code>t</code>, then <code>a</code>, then <code>c</code> all go (nothing else needs them)</figcaption></figure>
+<figure style="margin:0;text-align:center;flex:1 1 300px;max-width:380px"><svg viewBox="0 0 120 234" width="120" height="234" role="img" aria-label="erase cat, car stays" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+<line x1="52.0" y1="24" x2="52.0" y2="70" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="70" x2="52.0" y2="116" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="116" x2="30.0" y2="162" stroke="#8893b5" stroke-width="2"/>
+<line x1="30.0" y1="162" x2="30" y2="208" stroke="#8893b5" stroke-width="2"/>
+<line x1="52.0" y1="116" x2="74" y2="162" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="52.0" cy="24" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="29" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">&middot;</text>
+<circle cx="52.0" cy="70" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="75" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">c</text>
+<circle cx="52.0" cy="116" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<text x="52.0" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">a</text>
+<circle cx="30.0" cy="162" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30.0" cy="162" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30.0" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">r</text>
+<circle cx="74" cy="162" r="14" fill="#fbe9e7" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>
+<circle cx="74" cy="162" r="9.5" fill="none" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="74" y="167" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+<circle cx="30" cy="208" r="14" fill="#ffffff" stroke="#1E2761" stroke-width="2"/>
+<circle cx="30" cy="208" r="9.5" fill="none" stroke="#1E2761" stroke-width="1.5"/>
+<text x="30" y="213" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#1b1f2a">t</text>
+</svg><figcaption style="font-size:.88rem;color:#5a6273">erase <code>cat</code> from {car, cart, cat}: only <code>t</code> goes; <code>a</code> stays, it is on the road to <code>car</code></figcaption></figure>
+</div>
+<div class="hint">
+  <span class="label">Hint</span>
+  Two designs work. <em>Iterative:</em> walk down and keep every node on the way in a <code>std::vector&lt;TrieNode*&gt;</code>; then go back up
+  that vector. <em>Recursive:</em> let a helper return <code>true</code> when the node it was given is now useless and can be
+  deleted by its parent. In both designs first check that the word really is stored, before changing anything.
+  Do not forget <code>delete</code>: setting a pointer to <code>nullptr</code> alone leaves the node in memory, and the autograder notices.
+</div>
+<p>
+  Task D is the hardest part. Check it on the three pictures above and on the warm-up trie before you submit.
+</p>
+
+<h2 id="edges">Edge Cases to Test</h2>
+<p>Write a few small calls of your own in a scratch <code>main</code> before submitting. Check at least:</p>
+<ul>
+  <li>a trie with no words (just the root) in every function;</li>
+  <li>a one-letter word, such as <code>a</code>, and the letters <code>a</code> and <code>z</code> (the first and the last slot);</li>
+  <li>a word that is a prefix of another (<code>car</code> and <code>cart</code>), and inserting them in both orders;</li>
+  <li>inserting the same word twice: the number of nodes must not change;</li>
+  <li>for Task C, a prefix that is itself a word, a prefix that matches nothing, and the empty prefix;</li>
+  <li>for Task D, erasing a word that is not stored, a prefix that is not a word, a word longer than anything stored, erasing the same word twice, erasing the only word, and inserting a word again after erasing it;</li>
+  <li>after every erase, compare <code>countNodes(root) + 1</code> with <code>liveNodes()</code>: they must be equal in a program that has only one trie.</li>
+</ul>
+
+<h2 id="grading">Grading</h2>
+<table>
+  <thead><tr><th>Item</th><th>Points</th></tr></thead>
+  <tbody>
+    <tr><td>Task A &mdash; <code>insert()</code>, <code>contains()</code>, <code>startsWith()</code></td><td>25</td></tr>
+    <tr><td>Task B &mdash; <code>countWords()</code>, <code>countNodes()</code></td><td>20</td></tr>
+    <tr><td>Task C &mdash; <code>wordsWithPrefix()</code></td><td>30</td></tr>
+    <tr><td>Task D &mdash; <code>erase()</code></td><td>25</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>100</strong></td></tr>
+  </tbody>
+</table>
+<div class="note">
+  <span class="label">How credit is earned</span>
+  Each task is graded by its own set of checks on many tries (including the empty trie, one-letter words, words that are prefixes of
+  other words, repeated words, and tries of 5,000 words), and partial credit is given for the checks you pass. Some checks are
+  passed by the unmodified starter file (for example &ldquo;<code>contains</code> is false&rdquo; for a word that is not stored), so
+  credit counts the checks you pass beyond those. The autograder builds its own tries and uses different words from
+  <code>Ex11Demo.cpp</code>, so matching the demo output is necessary but not sufficient. Tasks B, C and D are tested on tries that
+  Gradescope builds itself, so a mistake in your <code>insert</code> does not cost you points anywhere else.
+</div>
+
+<h2 id="expected">Expected Behavior</h2>
+<p>When all four tasks are correct, <code>Ex11Demo</code> prints exactly the contents of <code>demo_output.txt</code>:</p>
+<pre class="copyable" data-filename="demo_output.txt"><code class="language-plaintext">inserted: cat car cart dog do cat
+
+Task A
+  cat: contains yes, startsWith yes
+  ca: contains no, startsWith yes
+  cart: contains yes, startsWith yes
+  cars: contains no, startsWith no
+  do: contains yes, startsWith yes
+  d: contains no, startsWith yes
+  bird: contains no, startsWith no
+
+Task B
+  countWords 5, countNodes 8, liveNodes 9
+
+Task C
+  &quot;&quot;: car cart cat do dog
+  &quot;ca&quot;: car cart cat
+  &quot;car&quot;: car cart
+  &quot;d&quot;: do dog
+  &quot;x&quot;: 
+
+Task D
+  erase cart: yes   words 4, nodes 7, live 8
+  erase ca: no   words 4, nodes 7, live 8
+  erase car: yes   words 3, nodes 6, live 7
+  erase dog: yes   words 2, nodes 5, live 6
+  erase cat: yes   words 1, nodes 2, live 3
+  erase do: yes   words 0, nodes 0, live 1
+  erase do: no   words 0, nodes 0, live 1
+
+after destroy: live 0</code></pre>
+<h2 id="compile">Compile and Run</h2>
+<pre><code class="language-bash">g++ -std=c++17 -g Trie.cpp TrieOps.cpp Ex11Demo.cpp -o ex11demo
+./ex11demo
+valgrind --leak-check=full ./ex11demo</code></pre>
+<p>
+  The demo ends with <code>destroy(root)</code>, so Valgrind should report no leaks and no errors <em>if every node you
+  deleted in <code>erase</code> was deleted exactly once</em>. A leak means a node was left behind; an invalid read or write usually means a
+  pointer was used after <code>delete</code> or a <code>nullptr</code> slot was followed. The last line of the demo,
+  <code>after destroy: live 0</code>, says that no node was lost.
+</p>
+
+<h2 id="listings">Provided File Listings</h2>
+<h3>Trie.hpp</h3>
+<pre class="copyable" data-filename="Trie.hpp"><code class="language-cpp">// Trie.hpp
+// CSCI 235 -- Exercise 11: Trie Operations
+// Provided file -- do not modify. Gradescope compiles your submission
+// against the original version of this file.
+
+#ifndef TRIE_HPP
+#define TRIE_HPP
+
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// One node of a trie over the lowercase letters &#x27;a&#x27;..&#x27;z&#x27;.
+// child[i] is the node reached by the letter &#x27;a&#x27; + i (nullptr if there is
+// none), and isEnd is true when the path from the root to this node spells a
+// word that was inserted. Each node is a letter; the root is the empty prefix.
+// A new node has every child pointer nullptr and isEnd false.
+// In every trie passed to your functions, each non-root node lies on the path to
+// some stored word (there are no useless nodes), and erase must keep it so.
+struct TrieNode {
+    TrieNode* child[26];
+    bool      isEnd;
+    TrieNode();
+    ~TrieNode();
+};
+
+// ---- Provided (implemented in Trie.cpp; you do not write these) -------------
+
+// Create a trie that holds no words: a single root node.
+TrieNode* makeTrie();
+
+// Free every node of the trie. Safe to call with nullptr.
+void destroy(TrieNode* root);
+
+// How many TrieNode objects exist right now (created by new, not yet deleted).
+// Useful when you test your own code: after you erase words, the nodes you no
+// longer need must really be deleted, so this number must go down.
+int liveNodes();
+
+// ---- Required (you write these in TrieOps.cpp) ------------------------------
+// Every word and prefix passed to these functions contains only the lowercase
+// letters &#x27;a&#x27;..&#x27;z&#x27;. Words passed to insert, contains and erase, and prefixes
+// passed to startsWith, are not empty; a prefix passed to wordsWithPrefix may be
+// empty. Every function must also work on a trie that holds no words (just the root).
+
+// Task A -- the three basic operations.
+// insert: add word. If it is already there, nothing changes. Create a new
+//         node only for a letter that has no node yet.
+// contains: true if word was inserted (and not erased). &quot;ca&quot; is NOT contained
+//         when only &quot;cat&quot; was inserted.
+// startsWith: true if at least one stored word begins with prefix. A word
+//         counts as beginning with itself.
+void insert(TrieNode* root, const std::string&amp; word);
+bool contains(const TrieNode* root, const std::string&amp; word);
+bool startsWith(const TrieNode* root, const std::string&amp; prefix);
+
+// Task B -- measuring a trie. Neither function may change the trie.
+// countWords: the number of stored words (nodes with isEnd == true).
+// countNodes: the number of nodes BELOW the root, that is, the number of
+//         letters stored. Together &quot;car&quot; and &quot;cat&quot; use 4 nodes: c, a, r, t.
+int countWords(const TrieNode* root);
+int countNodes(const TrieNode* root);
+
+// Task C -- listing. Return every stored word that begins with prefix, in
+// alphabetical order, each exactly once. An empty prefix returns every stored
+// word. A prefix that no word begins with returns an empty vector. The trie
+// must not change.
+std::vector&lt;std::string&gt; wordsWithPrefix(const TrieNode* root, const std::string&amp; prefix);
+
+// Task D -- erasing.
+// erase: remove word. Return true if word was stored and has now been
+//         removed; return false, changing nothing, if it was not stored (a
+//         word is stored only if it was inserted: when only &quot;cat&quot; was inserted,
+//         erasing &quot;ca&quot; returns false; when both were inserted, erasing &quot;ca&quot;
+//         succeeds and &quot;cat&quot; stays). After a successful erase,
+//         every node that is no longer on the path to some stored word must
+//         be DELETED, so that countNodes() and liveNodes() show it.
+//         Erasing &quot;car&quot; while &quot;cart&quot; is stored only clears isEnd on the r node;
+//         erasing &quot;cart&quot; while &quot;car&quot; is stored deletes the t node.
+bool erase(TrieNode* root, const std::string&amp; word);
+
+#endif</code></pre><h3>Trie.cpp</h3>
+<pre class="copyable" data-filename="Trie.cpp"><code class="language-cpp">// Trie.cpp
+// CSCI 235 -- Exercise 11: Trie Operations
+// Provided file -- do not modify, do not submit. Compile it together with
+// your TrieOps.cpp (see the handout).
+
+#include &quot;Trie.hpp&quot;
+
+static int g_live = 0;
+
+TrieNode::TrieNode() : isEnd(false) {
+    for (int i = 0; i &lt; 26; ++i) { child[i] = nullptr; }
+    ++g_live;
+}
+
+TrieNode::~TrieNode() {
+    --g_live;                      // does NOT delete the children
+}
+
+TrieNode* makeTrie() {
+    return new TrieNode();
+}
+
+// Uses a vector of pending nodes instead of recursion.
+void destroy(TrieNode* root) {
+    std::vector&lt;TrieNode*&gt; pending;
+    if (root != nullptr) { pending.push_back(root); }
+    while (!pending.empty()) {
+        TrieNode* toDelete = pending.back();
+        pending.pop_back();
+        for (int i = 0; i &lt; 26; ++i) {
+            if (toDelete-&gt;child[i] != nullptr) { pending.push_back(toDelete-&gt;child[i]); }
+        }
+        delete toDelete;
+    }
+}
+
+int liveNodes() {
+    return g_live;
+}</code></pre><h3>Ex11Demo.cpp</h3>
+<pre class="copyable" data-filename="Ex11Demo.cpp"><code class="language-cpp">// Ex11Demo.cpp
+// CSCI 235 -- Exercise 11: Trie Operations
+//
+// Provided file -- do not submit this. Build it with:
+//
+//     g++ -std=c++17 -g Trie.cpp TrieOps.cpp Ex11Demo.cpp -o ex11demo
+//     ./ex11demo
+//
+// The expected output is in demo_output.txt. Your output should match it
+// exactly once all four tasks are done.
+
+#include &quot;Trie.hpp&quot;
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+static std::string show(const std::vector&lt;std::string&gt;&amp; v) {
+    std::string s;
+    for (std::size_t i = 0; i &lt; v.size(); ++i) {
+        if (i &gt; 0) { s += &quot; &quot;; }
+        s += v[i];
+    }
+    return s;
+}
+
+static const char* yn(bool b) { return b ? &quot;yes&quot; : &quot;no&quot;; }
+
+int main() {
+    TrieNode* root = makeTrie();
+    const std::vector&lt;std::string&gt; words = {&quot;cat&quot;, &quot;car&quot;, &quot;cart&quot;, &quot;dog&quot;, &quot;do&quot;, &quot;cat&quot;};
+    std::cout &lt;&lt; &quot;inserted:&quot;;
+    for (std::size_t i = 0; i &lt; words.size(); ++i) {
+        insert(root, words[i]);
+        std::cout &lt;&lt; &quot; &quot; &lt;&lt; words[i];
+    }
+    std::cout &lt;&lt; &quot;\n\n&quot;;
+
+    std::cout &lt;&lt; &quot;Task A\n&quot;;
+    const std::vector&lt;std::string&gt; queries = {&quot;cat&quot;, &quot;ca&quot;, &quot;cart&quot;, &quot;cars&quot;, &quot;do&quot;, &quot;d&quot;, &quot;bird&quot;};
+    for (std::size_t i = 0; i &lt; queries.size(); ++i) {
+        std::cout &lt;&lt; &quot;  &quot; &lt;&lt; queries[i] &lt;&lt; &quot;: contains &quot; &lt;&lt; yn(contains(root, queries[i]))
+                  &lt;&lt; &quot;, startsWith &quot; &lt;&lt; yn(startsWith(root, queries[i])) &lt;&lt; &quot;\n&quot;;
+    }
+
+    std::cout &lt;&lt; &quot;\nTask B\n&quot;;
+    std::cout &lt;&lt; &quot;  countWords &quot; &lt;&lt; countWords(root) &lt;&lt; &quot;, countNodes &quot; &lt;&lt; countNodes(root)
+              &lt;&lt; &quot;, liveNodes &quot; &lt;&lt; liveNodes() &lt;&lt; &quot;\n&quot;;
+
+    std::cout &lt;&lt; &quot;\nTask C\n&quot;;
+    const std::vector&lt;std::string&gt; prefixes = {&quot;&quot;, &quot;ca&quot;, &quot;car&quot;, &quot;d&quot;, &quot;x&quot;};
+    for (std::size_t i = 0; i &lt; prefixes.size(); ++i) {
+        std::cout &lt;&lt; &quot;  \&quot;&quot; &lt;&lt; prefixes[i] &lt;&lt; &quot;\&quot;: &quot; &lt;&lt; show(wordsWithPrefix(root, prefixes[i])) &lt;&lt; &quot;\n&quot;;
+    }
+
+    std::cout &lt;&lt; &quot;\nTask D\n&quot;;
+    const std::vector&lt;std::string&gt; removals = {&quot;cart&quot;, &quot;ca&quot;, &quot;car&quot;, &quot;dog&quot;, &quot;cat&quot;, &quot;do&quot;, &quot;do&quot;};
+    for (std::size_t i = 0; i &lt; removals.size(); ++i) {
+        bool removed = erase(root, removals[i]);
+        std::cout &lt;&lt; &quot;  erase &quot; &lt;&lt; removals[i] &lt;&lt; &quot;: &quot; &lt;&lt; yn(removed)
+                  &lt;&lt; &quot;   words &quot; &lt;&lt; countWords(root) &lt;&lt; &quot;, nodes &quot; &lt;&lt; countNodes(root)
+                  &lt;&lt; &quot;, live &quot; &lt;&lt; liveNodes() &lt;&lt; &quot;\n&quot;;
+    }
+    destroy(root);
+    std::cout &lt;&lt; &quot;\nafter destroy: live &quot; &lt;&lt; liveNodes() &lt;&lt; &quot;\n&quot;;
+    return 0;
+}</code></pre><h3>TrieOps.cpp</h3>
+<pre class="copyable" data-filename="TrieOps.cpp"><code class="language-cpp">// TrieOps.cpp
+// CSCI 235 -- Exercise 11: Trie Operations
+// Complete the functions below by finishing the TODO sections.
+// Submit this file (and only this file) to Gradescope.
+// You may add your own helper functions here, but do not change the
+// signatures of the required functions.
+
+#include &quot;Trie.hpp&quot;
+
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+// ---------------------------------------------------------------- Task A
+void insert(TrieNode* root, const std::string&amp; word) {
+    // TODO: walk down from the root, one letter at a time. The slot for a
+    // letter ch is child[ch - &#x27;a&#x27;]. If it is nullptr, create the node.
+    // What marks the LAST node of the word?
+    (void)root;
+    (void)word;
+}
+
+bool contains(const TrieNode* root, const std::string&amp; word) {
+    // TODO: follow the letters. If a node is missing, the word is not there.
+    // Reaching the last letter is not enough: look at isEnd.
+    (void)root;
+    (void)word;
+    return false;
+}
+
+bool startsWith(const TrieNode* root, const std::string&amp; prefix) {
+    // TODO: almost the same walk as contains. What changes at the end?
+    (void)root;
+    (void)prefix;
+    return false;
+}
+
+// ---------------------------------------------------------------- Task B
+int countWords(const TrieNode* root) {
+    // TODO: recursive. A node contributes 1 when isEnd is true, plus whatever
+    // its children contribute. Handle nullptr.
+    (void)root;
+    return 0;
+}
+
+int countNodes(const TrieNode* root) {
+    // TODO: recursive. Count the nodes BELOW the root: the root itself does
+    // not store a letter.
+    (void)root;
+    return 0;
+}
+
+// ---------------------------------------------------------------- Task C
+std::vector&lt;std::string&gt; wordsWithPrefix(const TrieNode* root, const std::string&amp; prefix) {
+    std::vector&lt;std::string&gt; words;
+    // TODO: first walk down to the node where the prefix ends (if there is
+    // none, return the empty vector). Then visit that node&#x27;s subtree,
+    // carrying the string spelled so far in a parameter of a helper function.
+    // In which order must the 26 slots be visited to get alphabetical order?
+    (void)root;
+    (void)prefix;
+    return words;
+}
+
+// ---------------------------------------------------------------- Task D
+bool erase(TrieNode* root, const std::string&amp; word) {
+    // TODO: if the word is not stored, return false and change nothing.
+    // Otherwise clear isEnd on its last node, and then delete, from the
+    // bottom up, every node that has no children and is not the end of
+    // another word. Stop at the first node that must stay. Remember to set
+    // the parent&#x27;s pointer to nullptr after you delete a node.
+    (void)root;
+    (void)word;
+    return false;
+}</code></pre>
+<h2 id="submit">Submission</h2>
+<p>
+  Submit exactly one file, named <code>TrieOps.cpp</code>, to the Exercise 11 assignment on Gradescope. Do not rename it,
+  do not put it in a folder, and do not submit <code>Trie.hpp</code>, <code>Trie.cpp</code> or <code>Ex11Demo.cpp</code>.
+  All the required functions must be defined, even if one is unfinished, or the program will not link. You may resubmit as
+  many times as you like before the deadline; the last submission is graded.
+</p>
+
+<footer>CSCI 235 &middot; Software Design &amp; Analysis II &middot; Hunter College, CUNY &middot; Fall 2026</footer>
+
+</main>
+
+<script>
+// Add a "Copy" button to each provided header / demo listing.
+(function () {
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; },
+        function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  document.querySelectorAll('pre.copyable').forEach(function (pre) {
+    var wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy ' + (pre.dataset.filename || 'code') + ' to clipboard');
+    btn.addEventListener('click', function () {
+      copyText(pre.textContent).then(function (ok) {
+        btn.textContent = ok ? 'Copied!' : 'Copy failed';
+        btn.classList.toggle('done', ok);
+        btn.classList.toggle('failed', !ok);
+        setTimeout(function () {
+          btn.textContent = 'Copy';
+          btn.classList.remove('done', 'failed');
+        }, 1800);
+      });
+    });
+    wrap.appendChild(btn);
+  });
+})();
+</script>
+
+</body>
+</html>
