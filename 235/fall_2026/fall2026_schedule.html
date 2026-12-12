@@ -200,8 +200,9 @@
 </div>
 
 <div class="dl-all">
-  <button id="dl-all-btn" type="button">&#11015;&nbsp;Download all slides &amp; supplements (ZIP)</button>
+  <button id="dl-all-btn" type="button">&#11015;&nbsp;Download all course materials (ZIP)</button>
   <span id="dl-status"></span>
+  <div class="sub" style="margin-top:6px;color:#555;">One ZIP with lecture slides, lecture slips and supplements organized by class day, exercises and projects organized by topic (with their starter files), and the exam and review materials (cheat sheets, review sheets, study guide).</div>
 </div>
 
 <!-- ═══════════════════════ LEGEND ═══════════════════════ -->
@@ -625,9 +626,9 @@
         <div class="sub"><a href="slides/day27_final_review.pdf">&#128196;&nbsp;Final review slides (PDF)</a></div>
         <div class="sub"><a href="slides/day27_final_review_handout.pdf">&#128196;&nbsp;Final review slides, no overlays (PDF)</a></div>
         <div class="sub"><a href="slides/final_study_guide.pdf">&#128196;&nbsp;How to prepare for the final: study guide (PDF)</a> <em>(updated Dec 9, 2026)</em></div>
-        <div class="sub"><a href="slides/final_review_sheet_student.pdf">&#128196;&nbsp;Final exam review sheet with practice problems (PDF)</a> <em>(updated Dec 10, 2026)</em></div>
+        <div class="sub"><a href="slides/final_review_sheet_student.pdf">&#128196;&nbsp;Final exam review sheet with practice problems (PDF)</a> <em>(updated Dec 12, 2026)</em></div>
         <div class="sub"><a href="slides/final_cheat_sheet.pdf">&#128196;&nbsp;Final exam cheat sheet: the sheet you will receive with the exam (PDF)</a></div>
-        <div class="sub" data-show-from="2026-12-10T09:45:00-05:00"><a href="slides/final_review_sheet_key.pdf">&#128196;&nbsp;Final exam review sheet, solutions (PDF)</a> <em>(updated Dec 10, 2026)</em></div>
+        <div class="sub" data-show-from="2026-12-10T09:45:00-05:00"><a href="slides/final_review_sheet_key.pdf">&#128196;&nbsp;Final exam review sheet, solutions (PDF)</a> <em>(updated Dec 12, 2026)</em></div>
         <div class="sub" data-show-from="2026-12-10T09:45:00-05:00"><a href="slides/lecture_slip_2026_12_10_student.pdf">&#128196;&nbsp;Lecture Slip (PDF)</a></div>
         <div class="sub" data-show-from="2026-12-10T09:45:00-05:00"><a href="slides/lecture_slip_2026_12_10_key.pdf">&#128196;&nbsp;Lecture Slip Solution (PDF)</a></div></td>
     <td>Data structure selection guide, CS electives overview, course survey</td>
@@ -654,47 +655,117 @@
 <footer>
   CSCI 235 &bull; Data Structures &bull; Hunter College, CUNY &bull; Fall 2026
   &nbsp;&mdash;&nbsp;
-  Last updated: December 2, 2026
+  Last updated: December 12, 2026
 </footer>
 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-  // Download all slides and supplements listed on this page as one ZIP
+  // Download all course materials listed on this page as one organized ZIP:
+  //   1_Lectures_by_day/DayNN_<date>/{slides,lecture_slips,supplements}
+  //   2_Exercises_by_topic/ExNN_<topic>/   (page + starter files)
+  //   3_Projects_by_topic/PN_<topic>/      (page + starter files)
+  //   4_Exam_review_and_other/                  (cheat sheets, review sheets, study guide)
   (function () {
     var btn = document.getElementById('dl-all-btn');
     var status = document.getElementById('dl-status');
     if (!btn) return;
+    function base(h) { return h.split('/').pop(); }
+    function pretty(slug) {
+      return slug.replace(/\.[^.]+$/, '').split('_').map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join('_');
+    }
+    function exName(h) {            // exercises/ex9_sorting_trace.html -> Ex09_Sorting_Trace
+      var m = base(h).replace(/\.[^.]+$/, '').match(/^ex(\d+)_(.*)$/);
+      return m ? 'Ex' + ('0' + m[1]).slice(-2) + '_' + pretty(m[2]) : pretty(base(h));
+    }
+    function projName(h) {          // projects/p4/p4_expression_evaluator.html -> P4_Expression_Evaluator
+      var m = base(h).replace(/\.[^.]+$/, '').match(/^p(\d+[a-z]?)_(.*)$/i);
+      return m ? 'P' + m[1] + '_' + pretty(m[2]) : pretty(base(h));
+    }
+    function kind(h) {
+      if (/lecture_slip_/.test(h)) return 'lecture_slips';
+      return /^supplements\//.test(h) ? 'supplements' : 'slides';
+    }
+    function dayFolder(tr) {
+      var num = tr.querySelector('.lec-num').textContent.trim();
+      var tds = tr.querySelectorAll('td');
+      var date = tds[1] ? tds[1].textContent.replace(/^[A-Za-z]+,\s*/, '').trim().split('/').map(function (x) { return ('0' + x).slice(-2); }).join('-') : '';
+      return 'Day' + ('0' + num).slice(-2) + '_' + date;
+    }
     btn.addEventListener('click', async function () {
       if (typeof JSZip === 'undefined') {
         status.textContent = 'ZIP tool could not load. Please download files one by one.';
         return;
       }
-      var seen = {}, urls = [];
+      // Collect (url -> zip path) entries
+      var entries = {}, order = [];
+      function add(url, path) { if (!entries[url]) { entries[url] = path; order.push(url); } }
+      var late = [], exDirs = {};
+      var extras = [];            // exercise/project pages whose starter files we also fetch
       document.querySelectorAll('a[href]').forEach(function (a) {
         var h = a.getAttribute('href');
-        if (/^(slides|supplements)\//.test(h) && !seen[h]) { seen[h] = 1; urls.push(h); }
+        var tr = a.closest('tr');
+        var inLecture = tr && tr.querySelector('.lec-num');
+        var inTitleCell = inLecture && a.closest('td') === tr.querySelectorAll('td')[2];
+        if (/^(slides|supplements)\//.test(h)) {
+          if (inTitleCell) add(h, '1_Lectures_by_day/' + dayFolder(tr) + '/' + kind(h) + '/' + base(h));
+          else add(h, '4_Exam_review_and_other/' + base(h));
+        } else if (/^exercises\//.test(h)) {
+          var en = exName(h); exDirs[base(h).match(/^ex(\d+)_/)[1]] = en;
+          if (/\.html$/.test(h)) { add(h, '2_Exercises_by_topic/' + en + '/' + base(h)); extras.push({ url: h, dir: '2_Exercises_by_topic/' + en + '/' }); }
+          else late.push(h);
+        } else if (/^projects\//.test(h)) {
+          var pn = projName(h);
+          add(h, '3_Projects_by_topic/' + pn + '/' + base(h));
+          extras.push({ url: h, dir: '3_Projects_by_topic/' + pn + '/' });
+        }
+      });
+      late.forEach(function (h) {
+        var n = (base(h).match(/^ex(\d+)_/) || [])[1];
+        add(h, '2_Exercises_by_topic/' + (exDirs[n] || 'Other') + '/' + base(h));
       });
       btn.disabled = true;
-      var zip = new JSZip(), ok = 0, missing = [];
-      for (var i = 0; i < urls.length; i++) {
-        status.textContent = 'Fetching ' + (i + 1) + ' of ' + urls.length + '...';
+      // Starter and data files linked from each exercise or project page (never solutions or autograders)
+      for (var e = 0; e < extras.length; e++) {
+        status.textContent = 'Reading page ' + (e + 1) + ' of ' + extras.length + '...';
         try {
-          var r = await fetch(urls[i]);
+          var r0 = await fetch(extras[e].url);
+          if (!r0.ok) continue;
+          var html = await r0.text();
+          var re = /(?:href|src)="([^"#?]+\.(?:zip|cpp|h|hpp|txt|pdf|csv|in|out))"/gi, m;
+          while ((m = re.exec(html))) {
+            var rel = m[1];
+            if (/^(https?:)?\/\//.test(rel) || /solution|instructor|autograder/i.test(rel)) continue;
+            var abs = new URL(rel, new URL(extras[e].url, location.href)).pathname.replace(/^.*?(?=(exercises|projects)\/)/, '');
+            add(abs, extras[e].dir + base(abs));
+          }
+        } catch (err) { /* page unavailable: skip */ }
+      }
+      var zip = new JSZip(), ok = 0, missing = [], index = [];
+      for (var i = 0; i < order.length; i++) {
+        status.textContent = 'Fetching ' + (i + 1) + ' of ' + order.length + '...';
+        try {
+          var r = await fetch(order[i]);
           if (!r.ok) throw new Error(r.status);
-          zip.file(urls[i], await r.blob());
+          zip.file(entries[order[i]], await r.blob());
+          index.push(entries[order[i]]);
           ok++;
-        } catch (e) { missing.push(urls[i]); }
+        } catch (err) { missing.push(order[i]); }
       }
       if (ok === 0) {
         status.textContent = 'No files could be fetched (open this page from the course website).';
         btn.disabled = false; return;
       }
+      index.sort();
+      zip.file('README.txt', 'CSCI 235 course materials (Fall 2026)\n' +
+        'Lectures are in folders by class day; exercises and projects are in folders by topic.\n\n' + index.join('\n') + '\n');
       status.textContent = 'Building ZIP...';
       var blob = await zip.generateAsync({ type: 'blob' });
       var link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'csci235_materials.zip';
+      link.download = 'csci235_all_course_materials.zip';
       document.body.appendChild(link); link.click(); link.remove();
       setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
       status.textContent = 'Downloaded ' + ok + ' files' +
